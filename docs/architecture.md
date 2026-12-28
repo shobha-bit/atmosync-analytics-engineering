@@ -1,161 +1,202 @@
-# AtmoSync System Architecture
+# AtmoSync — System Architecture
 
 ## 1. Overview
 
-AtmoSync is a micro-climate and commodity analytics project. It combines IoT sensor readings, environmental information, and commodity price data to support spoilage-risk analysis and regional arbitrage opportunity identification.
+AtmoSync is a micro-climate and commodity analytics platform designed to combine IoT sensor readings with historical commodity price data.
 
-The project contains data ingestion, streaming, storage, transformation, analytics, and visualization components.
+The architecture integrates data ingestion, storage, transformation, analytical processing, and dashboard visualization to support environmental monitoring, commodity price comparisons, and exploratory risk assessment.
 
-## 2. High-Level Architecture
+## 2. Technology Stack
 
-```mermaid
-flowchart TD
-    A[IoT Sensor Simulator] --> B[Kafka Producer]
-    B --> C[Kafka Topic: iot.sensor.readings]
-    C --> D[Kafka-to-Snowflake Sink Consumer]
-    D --> E[Snowflake RAW_SENSOR_DATA]
+| Layer | Technologies |
+|---|---|
+| Programming | Python |
+| Data Processing | Pandas, NumPy |
+| Data Visualization | Matplotlib, Plotly |
+| Streaming | Apache Kafka |
+| Data Warehouse | Snowflake |
+| Data Transformation | dbt |
+| Dashboard | Streamlit |
+| Supporting BI | Apache Superset |
+| Testing | Pytest, pytest-cov |
+| Version Control | Git, GitHub |
 
-    F[Commodity Price API / Price Data] --> G[Ingestion and Validation]
-    H[Weather API / Weather Data] --> G
-    G --> I[Raw and Processed Data]
+## 3. High-Level Architecture
 
-    E --> J[dbt Transformation Models]
-    I --> K[Analytics Modules]
-    J --> K
-
-    K --> L[Streamlit Dashboard]
-    J --> M[Apache Superset]
+```text
+                  DATA SOURCES
+                       |
+          +------------+------------+
+          |                         |
+   IoT Sensor Readings       Historical Commodity
+          |                    Price Dataset
+          |                         |
+     Kafka Producer          Python Ingestion
+          |                         |
+     Kafka Topic                    |
+          |                         |
+     Kafka Consumer                 |
+          |                         |
+          v                         v
+       SNOWFLAKE              PROCESSED CSV
+       RAW LAYER                    |
+          |                         |
+          v                         |
+      DBT STAGING                   |
+          |                         |
+          v                         |
+     DBT INTERMEDIATE               |
+          |                         |
+          +------------+------------+
+                       |
+              ANALYTICAL OUTPUTS
+                       |
+        +--------------+--------------+
+        |              |              |
+   Environmental   Commodity      Arbitrage
+     Analytics      Analysis       Analysis
+        |              |              |
+        +--------------+--------------+
+                       |
+                       v
+               STREAMLIT DASHBOARD
+                       |
+                 DATA INSIGHTS
 ```
 
-*Note: The diagram represents the project's component architecture. Full end-to-end integration and dashboard availability must be verified separately.*
+*The diagram represents the intended integrated architecture. Individual components have different implementation and runtime verification statuses.*
 
-## 3. Data Ingestion Layer
+## 4. Data Ingestion Layer
 
-The ingestion layer collects the information required for analysis.
+### 4.1 IoT Sensor Ingestion
 
-- **IoT sensor data:** Generated through the sensor simulator.
-- **Commodity prices:** Collected through the commodity price ingestion components.
-- **Weather data:** Collected through the weather ingestion components.
+The sensor ingestion pipeline uses Kafka-based streaming components to handle simulated environmental readings.
 
-Data validation and cleaning help prepare the information for downstream processing.
+Sensor attributes include:
 
-Relevant project directories:
-
-- `ingestion/`
-- `streaming/simulators/`
-- `data/raw/`
-- `data/processed/`
-
-## 4. Real-Time Streaming Layer
-
-The streaming pipeline uses Apache Kafka to transfer sensor readings.
-
-1. The IoT simulator generates sensor readings.
-2. The Kafka producer publishes readings to `iot.sensor.readings`.
-3. The Kafka sink consumer subscribes to the topic.
-4. Incoming JSON messages are validated.
-5. Valid messages are written to Snowflake.
-6. Kafka partition and offset values are stored to support idempotent processing.
-
-Relevant files:
-
-- `streaming/simulators/iot_simulator.py`
-- `streaming/producers/sensor_producer.py`
-- `streaming/consumers/snowflake_sink_consumer.py`
-- `streaming/config/kafka_config.py`
-
-## 5. Storage Layer
-
-Snowflake is used as the cloud data warehouse for sensor data.
-
-The Kafka sink writes validated readings into:
-
-`ATMOSYNC_DB.RAW.RAW_SENSOR_DATA`
-
-The table stores:
-
-- Sensor ID
+- Sensor identifier
 - Location
 - Temperature
 - Humidity
 - Vibration
 - Event timestamp
-- Kafka partition
-- Kafka offset
-- Ingestion timestamp
 
-SQL table definitions are maintained under `snowflake/tables/`.
+Kafka topics are used to transport sensor messages to downstream consumers.
+
+### 4.2 Commodity Data Ingestion
+
+Historical avocado price data is loaded from:
+
+`spoilage-arbitrage/data/avocado.csv`
+
+The Python ingestion module:
+
+- Reads the raw CSV dataset.
+- Removes the unnecessary index column.
+- Standardizes column names.
+- Converts dates and numeric fields.
+- Validates required fields and values.
+- Saves the cleaned dataset to `data/processed/avocado_prices_clean.csv`.
+
+## 5. Storage Layer
+
+### Snowflake
+
+Snowflake acts as the configured warehouse for raw IoT sensor data.
+
+Primary raw table:
+
+`ATMOSYNC_DB.RAW.RAW_SENSOR_DATA`
+
+The table stores sensor identifiers, locations, environmental measurements, event timestamps, ingestion timestamps, and streaming metadata.
+
+### Local Data Storage
+
+Local CSV files support historical commodity analysis and processed analytical outputs.
 
 ## 6. Transformation Layer
 
-The project contains dbt models for organizing and transforming analytical data.
+The dbt project is located at:
 
-The dbt project directories include:
+`spoilage-arbitrage/dbt`
 
-- `dbt_atmosync/`
-- `spoilage-arbitrage/dbt/`
+It contains seven SQL models:
 
-The available model structure includes staging and intermediate transformations, with additional marts and tests in the main dbt project.
+**Staging Models**
+- `stg_sensor_data`
+- `stg_commodity_prices`
 
-Execution and successful integration of these models should be verified as part of final pipeline validation.
+**Intermediate Models**
+- `int_sensor_environmental_metrics`
+- `int_spoilage_risk`
+- `int_commodity_market_analysis`
+- `int_commodity_price_trends`
+- `int_market_price_comparison`
+
+The transformations standardize source records, calculate environmental indicators, derive risk classifications, and aggregate commodity market information.
+
+The configured dbt project also includes source definitions and schema tests.
 
 ## 7. Analytics Layer
 
-The analytics layer contains Python modules for:
+Python analytics modules perform the following tasks:
 
-- Exploratory data analysis and data cleaning
-- Commodity price analysis
-- Regional price comparison
-- Arbitrage opportunity detection
-- Spoilage-risk scoring
-- Historical trend analysis
-- Anomaly detection
-- Weather analysis
+- Exploratory data analysis.
+- Sensor data analysis.
+- Anomaly detection using statistical techniques.
+- Environmental and spoilage risk assessment.
+- Historical commodity price analysis.
+- Regional price spread and estimated margin calculations.
 
-Relevant directory:
-
-`analytics/`
-
-The arbitrage calculation uses estimated transport, handling, and transaction costs. Spoilage-risk scoring uses heuristic environmental thresholds. These are exploratory analytical assumptions, not validated commercial or scientific prediction models.
+The arbitrage engine compares regional prices for matching dates and commodity types using illustrative operating-cost assumptions.
 
 ## 8. Visualization Layer
 
-### Streamlit
+### Streamlit Dashboard
 
-The Streamlit application is available at:
+The primary interactive dashboard is implemented using Streamlit and Plotly.
 
-`dashboards/streamlit_app.py`
+It contains five analytical sections:
 
-It provides five analytical sections:
+1. Sensor Analytics
+2. Commodity Analysis
+3. Anomaly Detection
+4. Spoilage Risk
+5. Arbitrage Opportunities
 
-- Sensor Analytics
-- Commodity Analysis
-- Anomaly Detection
-- Spoilage Risk
-- Arbitrage Opportunities
+The dashboard presents key metrics, filters, charts, and analytical tables.
 
 ### Apache Superset
 
-Superset configuration and documentation are maintained under:
+The repository also contains supporting Superset configuration and dashboard documentation for business intelligence visualization.
 
-- `spoilage-arbitrage/docker/`
-- `spoilage-arbitrage/docs/superset_dashboard_documentation.md`
+Superset runtime availability is separate from the primary Streamlit dashboard.
 
-The local Superset service has been started and its health and login have been verified. Dashboard availability and data connectivity require separate verification.
+## 9. Quality Assurance
 
-## 9. Testing and Validation
+The project uses Pytest to validate analytical and ingestion functionality.
 
-Automated tests are maintained in `tests/` and cover analytics, ingestion, Snowflake sink behavior, and streaming components.
+Testing covers:
 
-The latest recorded test result is:
+- Input validation.
+- Data cleaning.
+- Arbitrage calculation edge cases.
+- Environmental risk scoring.
+- Visualization output generation.
+- Kafka configuration.
+- Streaming and Snowflake sink components.
 
-`33 passed`
+## 10. Architecture Limitations
 
-Final end-to-end validation must additionally confirm that Kafka messages reach Snowflake and that the transformation and visualization layers consume the expected data.
+- IoT readings are simulated rather than sourced from a verified physical sensor network.
+- Snowflake connectivity depends on valid account access and warehouse availability.
+- The historical commodity dataset does not represent live market prices.
+- Local CSV outputs depend on successful ingestion and analysis runs.
+- Docker and Superset runtime deployment require separate environment verification.
+- Environmental risk thresholds and arbitrage cost assumptions are exploratory and require real-world validation.
 
-## 10. Architecture Limitations and Pending Validation
+## 11. Implementation Status
 
-- Complete Kafka-to-Snowflake integration must be validated against the configured Snowflake account.
-- dbt model execution and data quality tests must be verified.
-- Superset dashboard import, database connectivity, and chart availability must be confirmed.
-- Full integration between all data sources, analytics modules, and dashboards remains subject to final validation.
+The repository contains Python ingestion and analytics modules, Kafka streaming components, Snowflake integration code, dbt SQL models, dashboard code, documentation, and automated tests.
+
+The Python test suite has previously completed successfully with 43 passing tests. Cloud warehouse connectivity and dashboard deployment should be independently verified before claiming a currently operational end-to-end deployment.

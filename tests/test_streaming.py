@@ -1,11 +1,15 @@
-
+from config.settings import KAFKA_BOOTSTRAP_SERVERS, KAFKA_SENSOR_TOPIC
+from streaming.config.kafka_config import (
+    KAFKA_CONFIG,
+    SENSOR_TOPIC,
+    CONSUMER_GROUP_ID,
+)
 
 from streaming.simulators.iot_simulator import (
     generate_sensor_reading,
     LOCATIONS,
     SENSORS,
 )
-
 
 def test_sensor_reading_structure():
     reading = generate_sensor_reading()
@@ -22,7 +26,6 @@ def test_sensor_reading_structure():
 
     for field in required_fields:
         assert field in reading
-
 
 def test_sensor_reading_values():
     reading = generate_sensor_reading()
@@ -41,20 +44,23 @@ def test_sensor_reading_values():
         "VIBRATION_SURGE",
     ]
 
-
 def test_sensor_reading_timestamp():
     reading = generate_sensor_reading()
 
     assert isinstance(reading["timestamp"], str)
     assert "T" in reading["timestamp"]
 
-
 def test_six_storage_locations():
     assert len(LOCATIONS) == 6
-
 
 def test_three_sensors_per_location():
     assert len(SENSORS) == 6
 
     for location in LOCATIONS:
         assert len(SENSORS[location]) == 3
+
+def test_kafka_configuration():
+    assert KAFKA_CONFIG["bootstrap.servers"] == KAFKA_BOOTSTRAP_SERVERS
+    assert SENSOR_TOPIC == KAFKA_SENSOR_TOPIC
+    assert SENSOR_TOPIC == "iot.sensor.readings"
+    assert CONSUMER_GROUP_ID == "atmosync-sensor-consumer"

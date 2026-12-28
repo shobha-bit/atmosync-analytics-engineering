@@ -1,281 +1,186 @@
-﻿# AtmoSync – Micro-Climate Arbitrage Analytics
+# AtmoSync – Micro-Climate Arbitrage Analytics Platform
 
-### Real-Time Climate Intelligence & Commodity Arbitrage Analytics Platform
+**Turning Environmental and Commodity Data into Actionable Analytical Insights**
 
-*Turning Environmental Signals into Data-Driven Commodity Opportunities.*
+AtmoSync is a data analytics and engineering project that combines environmental sensor readings, commodity market information, and analytical models to explore micro-climate conditions, spoilage risk indicators, commodity price trends, and potential regional arbitrage opportunities.
+
+The platform integrates Python-based analytics, Kafka-based sensor data streaming components, Snowflake data storage, dbt transformations, and interactive dashboards.
 
 ---
 
 ## 1. Project Overview
 
-**AtmoSync** is a data engineering and business intelligence platform designed to analyze micro-climatic conditions, monitor environmental changes, and identify potential commodity arbitrage opportunities.
+Environmental conditions and commodity price variations can influence storage quality, product availability, and market opportunities.
 
-The platform combines simulated IoT sensor streams, environmental measurements, and commodity pricing data to investigate how localized climate variations may influence commodity quality, spoilage risk, market prices, and potential arbitrage margins.
+AtmoSync explores these relationships through an integrated analytics workflow.
 
-Using a modern data stack, AtmoSync captures environmental data, stores information in a cloud data warehouse, transforms it into analytical datasets, and presents insights through interactive dashboards.
+The project focuses on:
 
-The ultimate goal is to connect climate intelligence with commodity market analytics to support better inventory, pricing, and distribution decisions.
+- Monitoring environmental sensor readings.
+- Identifying unusual temperature, humidity, and vibration patterns.
+- Evaluating environmental spoilage risk indicators.
+- Analyzing historical commodity price movements.
+- Comparing regional commodity prices.
+- Estimating potential arbitrage margins using configurable cost assumptions.
 
-## 2. Problem Statement
+The platform combines analytical processing, data transformation, validation, and visualization into a modular project architecture.
 
-Environmental conditions such as temperature, humidity, precipitation, and wind can influence the storage conditions and quality of temperature-sensitive commodities.
+## 2. Project Objectives
 
-At the same time, commodity prices may vary across geographical markets.
+- Develop analytical workflows for environmental and commodity datasets.
+- Process and validate structured sensor and market data.
+- Analyze historical price variations across regions.
+- Calculate environmental risk indicators using configurable thresholds.
+- Identify potential commodity price spreads and estimated margins.
+- Build interactive dashboards for analytical exploration.
+- Implement automated tests and data quality checks.
 
-When environmental monitoring and commodity pricing analysis are performed independently, it becomes difficult to study the relationship between climate conditions, commodity quality, and market price differences.
+## 3. Technology Stack
 
-AtmoSync aims to bridge this analytical gap through a unified data pipeline that combines environmental sensor signals with commodity pricing information to analyze environmental exposure, estimate spoilage risk, and identify potential market price arbitrage opportunities.
-
-## 3. Project Objectives
-
-- Simulate IoT sensor data for environmental monitoring.
-- Stream temperature, humidity, and vibration measurements using Apache Kafka.
-- Integrate environmental observations with commodity pricing datasets.
-- Store sensor and commodity data in Snowflake.
-- Transform and validate data using dbt.
-- Develop analytical models for spoilage risk estimation and arbitrage margin calculation.
-- Analyze relationships between environmental conditions and commodity quality.
-- Build interactive analytical and business intelligence dashboards.
-- Generate insights to support commodity trading and distribution decisions.
-
-## 4. Technology Stack
-
-| Technology | Purpose |
+| Category | Technologies |
 |---|---|
-| Python | Sensor simulation, ingestion, and analytics |
-| Apache Kafka | Streaming simulated IoT sensor data |
-| Snowflake | Cloud data warehouse |
-| dbt | SQL-based data transformation and testing |
-| Apache Superset | Business intelligence dashboards |
-| Streamlit | Interactive Python analytics dashboard |
-| SQL | Data transformation and analytical queries |
-| Git & GitHub | Version control and collaboration |
+| Programming | Python |
+| Data Analysis | Pandas, NumPy |
+| Visualization | Matplotlib, Seaborn, Plotly |
+| Dashboard | Streamlit |
+| Streaming | Apache Kafka |
+| Data Warehouse | Snowflake |
+| Data Transformation | dbt |
+| Query Language | SQL |
+| Testing | Pytest |
+| Containerization | Docker configuration |
+| Version Control | Git, GitHub |
 
-### Core Technology Responsibilities
+## 4. System Architecture
 
-**Apache Kafka – Streaming Layer**
-
-- Generate simulated IoT sensor measurements.
-- Capture temperature, humidity, and vibration signals.
-- Organize incoming events using Kafka topics.
-- Support streaming environmental telemetry.
-
-**Snowflake – Data Warehouse Layer**
-
-- Store environmental sensor and commodity datasets.
-- Maintain structured data for analytical processing.
-- Support SQL-based analytical queries.
-
-**dbt – Transformation Layer**
-
-- Clean and standardize datasets.
-- Build staging and intermediate analytical models.
-- Maintain model dependencies and data tests.
-- Support transformation documentation.
-
-**Streamlit – Analytics Dashboard**
-
-- Display sensor analytics.
-- Present commodity analysis.
-- Visualize anomaly detection results.
-- Display spoilage risk indicators.
-- Present arbitrage opportunities.
-
-**Apache Superset – Business Intelligence Layer**
-
-- Display environmental monitoring metrics.
-- Visualize spoilage risk distributions.
-- Analyze location-wise sensor readings.
-- Present sensor monitoring KPIs and trends.
-
-## 5. Proposed System Architecture
+The project contains the following major processing layers:
 
 ```text
-       MOCK IoT SENSOR GENERATOR
-              (Python)
-                  |
-        TEMPERATURE / HUMIDITY /
-             VIBRATION
-                  |
-                  v
-          APACHE KAFKA
-          (Streaming Layer)
-                  |
-                  v
-              SNOWFLAKE
-           (Raw Data Storage)
-                  ^
-                  |
-       COMMODITY PRICING DATA
-         (Historical / Market)
-                  |
-                  v
-              SNOWFLAKE
-                  |
-                  v
-                 dbt
-       (Transformation Layer)
-                  |
-          +-------+--------+
-          |                |
-          v                v
-     SPOILAGE          ARBITRAGE
-     ANALYTICS          MODELS
-          |                |
-          +-------+--------+
-                  |
-                  v
-          ANALYTICAL DATA
-               MODELS
-                  |
-          +-------+--------+
-          |                |
-          v                v
-       STREAMLIT       APACHE SUPERSET
-       DASHBOARD       BI DASHBOARD
-          |                |
-          +-------+--------+
-                  |
-                  v
-         ANALYTICAL INSIGHTS
+Environmental Sensors / Simulated Data
+                 |
+                 v
+          Apache Kafka
+                 |
+                 v
+       Data Ingestion & Validation
+                 |
+                 v
+             Snowflake
+                 |
+                 v
+          dbt Transformations
+                 |
+                 v
+       Analytical Data Models
+                 |
+                 v
+       Python Analytics Modules
+                 |
+                 v
+       Streamlit + Plotly Dashboard
 ```
 
-*Note: This represents the intended end-to-end architecture. Full pipeline integration validation remains a project activity.*
+Commodity market data and historical datasets are also processed through dedicated ingestion and analytical workflows.
 
-## 6. Core Analytical Modules
+**Architecture note:** The repository contains Kafka streaming components, Snowflake integration code, and dbt models. Full live end-to-end execution depends on the availability and configuration of the external services.
 
-### Module 1 – Environmental Monitoring
+## 5. Key Analytical Modules
 
-Monitor simulated IoT sensor observations across different locations.
+### 5.1 Environmental Sensor Analytics
 
-Key parameters:
+- Processes temperature, humidity, and vibration readings.
+- Performs data cleaning and exploratory analysis.
+- Examines sensor patterns across storage locations.
+- Generates environmental trend visualizations.
 
-- Temperature
-- Relative humidity
-- Vibration
-- Location identifiers
-- Sensor timestamps
+### 5.2 Anomaly Detection
 
-### Module 2 – Commodity Price Intelligence
+- Uses statistical techniques to identify unusual sensor readings.
+- Examines temperature, humidity, and vibration variations.
+- Supports exploratory investigation of abnormal environmental conditions.
 
-Analyze commodity prices across different markets and geographical locations.
+### 5.3 Spoilage Risk Analysis
 
-Key analytical dimensions:
+- Evaluates environmental conditions using configurable thresholds.
+- Combines temperature, humidity, and vibration indicators.
+- Produces risk scores and risk classifications.
+- Supports location-based risk comparisons.
 
-- Commodity name and category.
-- Market or location.
-- Market price.
-- Price observation timestamp.
-- Historical price variations.
-- Price differences across markets.
+*Risk scores are heuristic analytical indicators, not scientifically validated predictions of actual commodity spoilage.*
 
-### Module 3 – Spoilage Analytics
+### 5.4 Commodity Price Analysis
 
-Analyze how environmental conditions can influence the deterioration risk of temperature-sensitive commodities.
+- Processes historical commodity price datasets.
+- Analyzes regional average, minimum, and maximum prices.
+- Examines price and volume trends.
+- Compares commodity prices across regions and product categories.
 
-Implemented analytical capabilities:
+### 5.5 Arbitrage Opportunity Analysis
 
-- Temperature, humidity, precipitation, and wind-based risk indicators.
-- Heuristic spoilage risk scoring.
-- Low, Medium, and High risk classification.
-- Streamlit spoilage risk visualization.
+- Calculates regional commodity price spreads.
+- Estimates potential net margins using configurable cost assumptions.
+- Identifies potentially attractive regional price differences.
+- Includes input validation and edge-case handling.
 
-Commodity-specific spoilage curves and validated shelf-life predictions remain future enhancements. Actual spoilage estimation requires suitable commodity-specific quality reference data and validated assumptions.
+*Estimated margins are analytical estimates, not guaranteed profits. Actual outcomes depend on logistics, storage, availability, market conditions, and other costs.*
 
-### Module 4 – Arbitrage Margin Analytics
+## 6. Data Engineering and Transformation
 
-Identify potential price differences across commodity markets while considering configured transaction-related costs.
+### Data Ingestion
 
-**Gross Price Spread**
+The repository includes components for:
 
-```text
-Gross Spread = Highest Market Price - Lowest Market Price
-```
+- Simulated IoT sensor data generation.
+- Kafka producer and consumer workflows.
+- Sensor data validation.
+- Weather and commodity price ingestion.
+- Snowflake loading and integration.
 
-**Estimated Net Arbitrage Margin**
+### Snowflake Data Layers
 
-The current implementation uses these configured cost assumptions:
-
-```text
-Transportation Cost = 0.20
-Handling Cost       = 0.05
-Transaction Cost    = 0.03
-
-Total Estimated Cost = 0.28
-
-Estimated Net Margin = Gross Spread - 0.28
-```
-
-These are exploratory cost assumptions. Actual commercial decisions require verified market prices and logistics-related costs.
-
-Integrating commodity quality and spoilage risk directly into arbitrage decisions remains a potential future enhancement.
-
-### Module 5 – Business Intelligence Dashboards
-
-The project includes two dashboard implementations.
-
-**Streamlit Analytics Dashboard**
-
-The dashboard has five verified sections:
-
-1. Sensor Analytics
-2. Commodity Analysis
-3. Anomaly Detection
-4. Spoilage Risk
-5. Arbitrage Opportunities
-
-**Apache Superset Business Intelligence Dashboard**
-
-The dashboard has been implemented and published with:
-
-- Sensor monitoring KPI visualizations.
-- Spoilage Risk Distribution.
-- Environmental Risk Distribution.
-- Location-wise Sensor Analysis.
-- Sensor Readings Over Time.
-
-Additional executive-level and commodity-market dashboard capabilities may be developed in future iterations.
-
-## 7. Data Sources
-
-The implementation uses simulated IoT sensor measurements and weather and commodity pricing data ingestion components.
-
-Potential research sources include:
-
-| Source | Intended Usage |
-|---|---|
-| Simulated IoT Sensors | Temperature, humidity, and vibration telemetry |
-| AGMARKNET | Indian agricultural commodity market prices |
-| data.gov.in | Public Indian agricultural and market datasets |
-| Historical Commodity Datasets | Commodity price trends and market comparisons |
-
-Dataset integration depends on availability, licensing, geographical coverage, and compatible timestamps.
-
-## 8. Database & Data Modelling Strategy
-
-The Snowflake warehouse is designed around logical data layers.
+The project uses raw and transformed data structures.
 
 | Layer | Purpose |
 |---|---|
-| RAW | Original sensor events and commodity price records |
-| STAGING | Cleaned, standardized, and validated datasets |
-| INTERMEDIATE | Integrated environmental and commodity datasets |
-| MARTS | Business-ready arbitrage, spoilage, and monitoring models |
+| RAW | Stores ingested sensor and commodity data. |
+| STAGING | Cleans and standardizes source data. |
+| INTERMEDIATE | Performs analytical transformations. |
+| MARTS | Intended for downstream analytical consumption. |
 
-### Proposed Data Entities
+### dbt Transformation Models
 
-- `RAW_SENSOR_EVENTS`
-- `RAW_COMMODITY_PRICES`
-- `STG_SENSOR_READINGS`
-- `STG_COMMODITY_PRICES`
-- `INT_ENVIRONMENTAL_EXPOSURE`
-- `INT_MARKET_PRICE_COMPARISON`
-- `MART_SPOILAGE_ANALYTICS`
-- `MART_ARBITRAGE_OPPORTUNITIES`
+The dbt project contains seven SQL models:
 
-dbt is used to manage transformations, dependencies, testing, and documentation for the implemented analytical models.
+**Staging**
+- `stg_sensor_data`
+- `stg_commodity_prices`
 
-## 9. Repository Structure
+**Intermediate**
+- `int_sensor_environmental_metrics`
+- `int_spoilage_risk`
+- `int_commodity_market_analysis`
+- `int_commodity_price_trends`
+- `int_market_price_comparison`
+
+The project also includes source definitions and schema-level data quality tests.
+
+**Configured dbt data tests:** 27.
+
+## 7. Interactive Dashboard
+
+The primary interactive dashboard is developed using Streamlit and Plotly.
+
+It contains five analytical sections:
+
+1. **Sensor Analytics:** Environmental readings, location comparisons, and sensor trends.
+2. **Commodity Analysis:** Historical prices, regional comparisons, and commodity trends.
+3. **Anomaly Detection:** Exploratory identification of unusual sensor readings.
+4. **Spoilage Risk:** Environmental risk indicators and location-based comparisons.
+5. **Arbitrage Opportunities:** Regional price spreads and estimated net margins.
+
+The repository also contains Apache Superset configuration and dashboard documentation as supporting components.
+
+## 8. Repository Structure
 
 ```text
 AtmoSync-Micro-Climate-Arbitrage-Analytics/
@@ -288,11 +193,27 @@ AtmoSync-Micro-Climate-Arbitrage-Analytics/
 │   ├── price_analysis/
 │   └── spoilage_analysis/
 │
+├── config/
+│
+├── dashboards/
+│   ├── exports/
+│   ├── streamlit_app.py
+│   └── streamlit_app_backup.py
+│
+├── data/
+│
+├── docs/
+│
 ├── ingestion/
 │   ├── commodity/
-│   ├── pipeline/
 │   ├── weather/
-│   └── data_validator.py
+│   └── pipeline/
+│
+├── scripts/
+│
+├── snowflake/
+│   ├── loaders/
+│   └── tables/
 │
 ├── streaming/
 │   ├── config/
@@ -300,136 +221,175 @@ AtmoSync-Micro-Climate-Arbitrage-Analytics/
 │   ├── producers/
 │   └── simulators/
 │
-├── dashboards/
-│   ├── exports/
-│   ├── streamlit_app.py
-│   └── streamlit_app_backup.py
-│
-├── snowflake/
-│   ├── loaders/
-│   └── tables/
+├── tests/
 │
 ├── spoilage-arbitrage/
 │   ├── analytics/
 │   ├── dbt/
-│   │   └── models/
-│   │       ├── staging/
-│   │       └── intermediate/
 │   ├── docker/
 │   ├── docs/
 │   ├── simulator/
 │   └── tests/
 │
-├── tests/
-├── docs/
-├── reports/
-│   └── figures/
-├── config/
-├── data/
-├── scripts/
 ├── .env.example
-├── .gitignore
-├── requirements.txt
 ├── pytest.ini
+├── requirements.txt
 └── README.md
 ```
 
-## 10. Project Development Roadmap
+## 9. Testing and Validation
 
-| Phase | Activities |
-|---|---|
-| Phase 1 | Research, requirement analysis, and dataset identification |
-| Phase 2 | IoT sensor simulation and Kafka configuration |
-| Phase 3 | Kafka streaming and Snowflake integration |
-| Phase 4 | Commodity pricing data ingestion |
-| Phase 5 | dbt staging and transformation models |
-| Phase 6 | Spoilage and arbitrage analytical modelling |
-| Phase 7 | Streamlit and Apache Superset dashboard development |
-| Phase 8 | Pipeline testing and data validation |
-| Phase 9 | Documentation and deployment |
-| Phase 10 | Final project demonstration and presentation |
+Automated Python tests cover analytical modules, ingestion, Snowflake sink components, and streaming configuration.
 
-## 11. Expected Outcomes
+**Latest verified Python test results:**
 
-AtmoSync aims to deliver:
+| Metric | Result |
+|---|---:|
+| Total tests passed | 43 |
+| Tests failed | 0 |
+| Code coverage | 66% |
+| Statements measured | 745 |
 
-- A simulated IoT streaming pipeline.
-- Kafka-based environmental data ingestion.
-- Snowflake data warehouse components.
-- dbt-managed analytical data models.
-- Commodity price comparison and arbitrage margin analysis.
-- Environmental exposure and spoilage risk analytics.
-- Interactive Streamlit and Apache Superset dashboards.
-- Technical documentation and analytical reports.
-
-## 12. Project Information
-
-| Attribute | Details |
-|---|---|
-| Project Name | AtmoSync: Micro-Climate Arbitrage Analytics |
-| Organization | Infotact Solutions |
-| Internship Role | Data Associate L1 Intern |
-| Domain | Data Analytics |
-| Project Duration | 1 Month |
-| Internship Duration | 3 Months |
-| Project Type | Internship Major Project |
-
-## 13. Development Status
-
-**Current Stage:** Core Development and Integration Validation
-
-AtmoSync has progressed beyond the initial repository setup and research phase. Core analytical modules, data ingestion components, simulated sensor streaming, dashboards, and automated tests are present in the repository.
-
-### Implemented Components
-
-- Python-based exploratory data analysis and data cleaning.
-- Regional commodity price analysis and price-spread calculation.
-- Arbitrage opportunity detection and estimated net margin calculation.
-- Environmental spoilage risk scoring using configurable heuristic thresholds.
-- Historical trend and anomaly detection modules.
-- Weather and commodity data ingestion components.
-- Simulated IoT sensor data generation and Kafka producer/consumer components.
-- Snowflake loaders and SQL table definitions.
-- dbt staging and intermediate models in `spoilage-arbitrage/dbt/`.
-- Streamlit analytics dashboard with five sections.
-- Apache Superset dashboard implemented and published with sensor KPI and analytical visualizations.
-
-### Testing and Validation
-
-The root automated test suite has passed **33 tests**.
-
-Run the tests using:
+Run the test suite:
 
 ```bash
 python -m pytest tests/ -v
 ```
 
-The Streamlit dashboard has also been launched and its five sections have been checked.
+Run tests with coverage:
 
-### Analytical Assumptions and Limitations
+```bash
+python -m pytest --cov --cov-report=term-missing
+```
 
-The current spoilage risk calculation uses exploratory temperature, humidity, precipitation, and wind thresholds. These are heuristic assumptions and should not be interpreted as scientifically validated, commodity-specific spoilage predictions.
+The dbt project contains 27 configured data tests. Their live execution against Snowflake requires an available Snowflake connection.
 
-Arbitrage margins are estimates based on configured transportation, handling, and transaction cost assumptions. Actual commercial decisions require verified market prices and logistics-related expenses.
+## 10. Setup and Execution
 
-The presence of individual pipeline components does not by itself establish complete end-to-end integration. Full integration validation remains pending.
+### Prerequisites
 
-### Remaining Project Activities
+- Python
+- Git
+- Required Python packages
+- Optional Kafka and Snowflake services for their respective integrations
 
-- Complete end-to-end integration validation across the data pipeline.
-- Review and consolidate technical documentation.
-- Capture final execution evidence and dashboard screenshots.
-- Prepare the final project report and presentation.
-- Conduct the final integrated project demonstration.
+### Clone the Repository
 
-## 14. Author
+```bash
+git clone https://github.com/shobha-bit/atmosync-analytics-engineering.git
 
-**Deepa Saxena**
+cd atmosync-analytics-engineering
+```
 
-Data Associate L1 Intern
+### Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### Install Dependencies
+
+Install the project dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Install testing dependencies:
+
+```bash
+pip install pytest pytest-cov
+```
+
+### Configure Environment Variables
+
+Use `.env.example` as the configuration reference and provide the required environment variables for the integrations you intend to run.
+
+Do not commit passwords, API keys, private connection details, or other credentials.
+
+
+### Run the Dashboard
+
+```bash
+streamlit run dashboards/streamlit_app.py
+```
+
+### Run Python Tests
+
+```bash
+python -m pytest tests/ -v
+```
+
+Some dashboard features and external integrations require their corresponding datasets and services to be configured.
+
+## 11. Analytical Assumptions and Limitations
+
+- Environmental risk classifications use configurable heuristic thresholds.
+- Arbitrage calculations use illustrative cost assumptions.
+- Historical commodity data may not represent current market prices.
+- Anomaly detection results depend on dataset characteristics and sample size.
+- Actual spoilage and profitability require real-world validation.
+- Live Snowflake and Kafka execution depends on external service availability.
+
+For detailed methodology and assumptions, refer to:
+
+- `docs/ANALYTICAL_ASSUMPTIONS.md`
+- `docs/analytics_methodology.md`
+- `docs/data_dictionary.md`
+- `docs/architecture.md`
+- `docs/project_workflow.md`
+- `spoilage-arbitrage/docs/`
+
+## 12. Project Implementation Status
+
+The repository includes:
+
+- Python analytical modules for environmental and commodity datasets.
+- Sensor data ingestion and streaming components.
+- Arbitrage detection and input validation.
+- Environmental spoilage risk calculations.
+- Seven dbt transformation models.
+- A Streamlit analytical dashboard with five sections.
+- Automated Python test coverage.
+- Project methodology and integration documentation.
+- Supporting Docker and Superset configuration.
+
+**Verification status:** Python tests have been executed successfully. dbt model discovery has been verified, but live dbt execution and the complete external-service workflow have not been revalidated because the Snowflake trial is no longer active.
+
+## 13. Team Credits and Contributions
+
+**Project:** AtmoSync – Micro-Climate Arbitrage Analytics<br>
+**Organization:** Infotact Solutions<br>
+**Project Domain:** Data Analytics and Engineering
+
+### Team Project Attribution
+
+**Deepa Saxena**<br>
+Data Associate L1 Intern<br>
 Data Analytics | Infotact Solutions
+
+### Individual Contributions
+
+**Shobha Saxena**
+
+Contributions documented in the project repository include:
+
+- Implemented input validation improvements in the arbitrage analysis module.
+- Added analytical edge-case tests for arbitrage calculations.
+- Expanded automated testing for spoilage analysis and sensor visualizations.
+- Improved Kafka configuration to support environment-based topic settings.
+- Documented analytical assumptions, methodology, and integration workflows.
+- Updated dashboard documentation and troubleshooting guidance.
+- Resolved SQL merge-conflict markers in the sensor table definition.
 
 ---
 
-**AtmoSync – Where Climate Signals Meet Commodity Intelligence.**
+**Repository:** [AtmoSync Analytics Engineering](https://github.com/shobha-bit/atmosync-analytics-engineering)
 
+*Developed and maintained as part of the Infotact Solutions internship project.*

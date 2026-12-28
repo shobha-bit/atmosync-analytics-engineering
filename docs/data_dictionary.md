@@ -1,206 +1,208 @@
-# AtmoSync Data Dictionary
+# AtmoSync — Data Dictionary
 
 ## 1. Overview
 
-This document describes the processed datasets and Snowflake raw tables used in the AtmoSync Micro-Climate Arbitrage Analytics project.
+This document describes the primary datasets, source fields, derived analytical metrics, and output columns used in the AtmoSync Micro-Climate Arbitrage Analytics Platform.
 
-The project works with three main data categories:
+The project combines historical commodity price data with IoT environmental sensor readings to support regional price analysis, environmental monitoring, anomaly detection, and exploratory risk assessment.
 
-- IoT sensor readings
-- Commodity price records
-- Weather and environmental observations
+## 2. Commodity Price Dataset
 
-Analytical outputs include arbitrage opportunities and spoilage-risk scores.
+**Source:** `spoilage-arbitrage/data/avocado.csv`
 
-## 2. Processed Datasets
+**Processed output:** `data/processed/avocado_prices_clean.csv`
 
-### 2.1 avocado_prices_clean.csv
-
-**Purpose:** Stores cleaned historical avocado commodity price and volume data.
+The historical avocado dataset contains regional price and sales-volume observations for conventional and organic avocado products.
 
 | Column | Description |
 |---|---|
-| date | Date of the commodity price record |
-| average_price | Average avocado price |
-| total_volume | Total avocado volume |
-| 4046 | PLU 4046 avocado volume |
-| 4225 | PLU 4225 avocado volume |
-| 4770 | PLU 4770 avocado volume |
-| total_bags | Total number of avocado bags |
-| small_bags | Small bag volume |
-| large_bags | Large bag volume |
-| xlarge_bags | Extra-large bag volume |
-| type | Avocado type, such as conventional or organic |
-| year | Record year |
-| region | Geographic market region |
+| `date` | Date of the commodity price observation |
+| `average_price` | Average avocado price |
+| `total_volume` | Total volume sold |
+| `4046` | Volume associated with PLU 4046 |
+| `4225` | Volume associated with PLU 4225 |
+| `4770` | Volume associated with PLU 4770 |
+| `total_bags` | Total number of bags sold |
+| `small_bags` | Number of small bags |
+| `large_bags` | Number of large bags |
+| `xlarge_bags` | Number of extra-large bags |
+| `type` | Product type: conventional or organic |
+| `year` | Observation year |
+| `region` | Geographic market region |
 
-### 2.2 weather_data.csv
+### Data Preparation
 
-**Purpose:** Stores environmental observations for different locations.
+The ingestion module:
 
-| Column | Description |
-|---|---|
-| location | Geographic location |
-| latitude | Geographic latitude |
-| longitude | Geographic longitude |
-| recorded_at | Date and time of weather observation |
-| temperature_c | Temperature in Celsius |
-| humidity_percent | Relative humidity percentage |
-| precipitation_mm | Precipitation in millimeters |
-| wind_speed_kmh | Wind speed in kilometers per hour |
+- Removes the unnecessary unnamed CSV index column.
+- Standardizes column names to lowercase with underscores.
+- Converts date and numeric fields to appropriate data types.
+- Removes records with missing required values.
+- Excludes non-positive prices and negative sales volumes.
+- Standardizes product type and region text.
+- Sorts records by date and region.
 
-### 2.3 arbitrage_opportunities.csv
+## 3. IoT Sensor Dataset
 
-**Purpose:** Stores identified regional commodity price differences and estimated arbitrage margins.
+**Source:** Snowflake
+**Table:** `ATMOSYNC_DB.RAW.RAW_SENSOR_DATA`
 
-| Column | Description |
-|---|---|
-| date | Date of price comparison |
-| type | Commodity type |
-| source_region | Region offering the lower price |
-| source_price | Lower regional price |
-| destination_region | Region offering the higher price |
-| destination_price | Higher regional price |
-| gross_spread | Difference between destination and source prices |
-| estimated_cost | Estimated combined transaction and logistics cost |
-| estimated_net_margin | Gross spread minus estimated cost |
-| opportunity | Analytical opportunity classification |
-
-### 2.4 spoilage_risk_results.csv
-
-**Purpose:** Stores environmental observations and calculated spoilage-risk scores.
+Sensor readings are extracted through the Python Snowflake connection module.
 
 | Column | Description |
 |---|---|
-| location | Observation location |
-| latitude | Geographic latitude |
-| longitude | Geographic longitude |
-| recorded_at | Observation timestamp |
-| temperature_c | Temperature in Celsius |
-| humidity_percent | Relative humidity percentage |
-| precipitation_mm | Precipitation in millimeters |
-| wind_speed_kmh | Wind speed in kilometers per hour |
-| temperature_risk | Risk points contributed by temperature |
-| humidity_risk | Risk points contributed by humidity |
-| precipitation_risk | Risk points contributed by precipitation |
-| wind_risk | Risk points contributed by wind speed |
-| spoilage_risk_score | Combined heuristic risk score |
-| risk_level | Low, Medium, or High risk category |
+| `sensor_id` | Unique identifier assigned to a sensor |
+| `location` | Sensor deployment location |
+| `temperature` | Recorded environmental temperature |
+| `humidity` | Recorded humidity |
+| `vibration` | Recorded sensor vibration |
+| `event_timestamp` | Timestamp when the sensor event occurred |
+| `ingested_at` | Timestamp when the record was ingested |
 
-## 3. Snowflake Raw Tables
+### Staging and Standardization
 
-Database: `ATMOSYNC_DB`
+The dbt staging model standardizes the sensor fields:
 
-Schema: `RAW`
+| Staging Column | Description |
+|---|---|
+| `sensor_id` | Standardized sensor identifier |
+| `location` | Standardized location |
+| `temperature_celsius` | Temperature in Celsius |
+| `humidity_pct` | Relative humidity percentage |
+| `vibration_mm_s` | Vibration measurement in mm/s |
+| `event_timestamp` | Sensor event timestamp |
+| `ingested_at` | Data ingestion timestamp |
+| `ingestion_lag_seconds` | Time difference between event and ingestion timestamps |
 
-### 3.1 RAW_COMMODITY_PRICES
+## 4. Environmental Analytics Dataset
 
-**Purpose:** Stores raw commodity price records.
+**dbt model:** `int_sensor_environmental_metrics`
 
-| Column | Snowflake Type | Description |
+This model derives environmental indicators from standardized sensor readings.
+
+| Column | Description |
+|---|---|
+| `dew_point_celsius` | Calculated dew-point temperature |
+| `temperature_risk` | Temperature risk category |
+| `humidity_risk` | Humidity risk category |
+| `vibration_risk` | Vibration risk category |
+| `environmental_risk` | Combined environmental risk category |
+
+### Environmental Risk Thresholds
+
+| Indicator | LOW | MEDIUM | HIGH |
+|---|---|---|---|
+| Temperature | Below 30°C | 30°C to below 35°C | 35°C or above |
+| Humidity | Below 70% | 70% to below 80% | 80% or above |
+| Vibration | Below 5 mm/s | 5 to below 8 mm/s | 8 mm/s or above |
+
+Combined environmental risk is classified as:
+
+- HIGH if any individual indicator is HIGH.
+- MEDIUM if no indicator is HIGH but at least one is MEDIUM.
+- LOW if all indicators are LOW.
+
+## 5. Spoilage Risk Analytics Dataset
+
+**dbt model:** `int_spoilage_risk`
+
+This model calculates a heuristic quality risk score using temperature, humidity, and vibration risk categories.
+
+| Column | Description |
+|---|---|
+| `quality_risk_score` | Combined weighted environmental risk score, from 0 to 100 |
+| `spoilage_risk_level` | Final risk classification: LOW, MEDIUM, HIGH, or CRITICAL |
+
+### Risk Score Weights
+
+| Indicator | HIGH Points | MEDIUM Points | LOW Points |
+|---|---:|---:|---:|
+| Temperature | 40 | 20 | 0 |
+| Humidity | 30 | 15 | 0 |
+| Vibration | 30 | 15 | 0 |
+
+### Risk Classification
+
+| Score | Risk Level |
+|---|---|
+| 0–19 | LOW |
+| 20–39 | MEDIUM |
+| 40–59 | HIGH |
+| 60–100 | CRITICAL |
+
+The score is an exploratory, rule-based indicator. It is not a scientifically validated food-spoilage prediction model.
+
+## 6. Arbitrage Analysis Dataset
+
+**Source:** Processed historical commodity price data
+**Output:** `data/processed/arbitrage_opportunities.csv`
+
+The arbitrage detection engine compares the lowest and highest regional prices for each observation date and product type.
+
+| Column | Description |
+|---|---|
+| `date` | Commodity price comparison date |
+| `type` | Product type |
+| `source_region` | Region with the lowest observed price |
+| `source_price` | Lowest observed regional price |
+| `destination_region` | Region with the highest observed price |
+| `destination_price` | Highest observed regional price |
+| `gross_spread` | Difference between destination and source prices |
+| `estimated_cost` | Combined illustrative cost per unit |
+| `estimated_net_margin` | Gross spread less estimated cost |
+| `opportunity` | Estimated opportunity classification |
+
+### Calculation Logic
+
+**Gross Spread**
+
+`gross_spread = destination_price - source_price`
+
+**Illustrative Cost Assumptions**
+
+| Cost Component | Assumed Cost per Unit |
+|---|---:|
+| Transportation | $0.20 |
+| Handling | $0.05 |
+| Transaction | $0.03 |
+| Total | $0.28 |
+
+**Estimated Net Margin**
+
+`estimated_net_margin = gross_spread - estimated_cost`
+
+A positive estimated net margin is classified as `Potential Opportunity`. A zero or negative estimated net margin is classified as `Not Profitable Under Assumptions`.
+
+These estimates do not represent verified trading profits. Actual logistics, storage, taxes, market availability, and other operating costs are not included.
+
+## 7. Data Sources and Storage
+
+| Dataset | Source | Storage / Model |
 |---|---|---|
-| DATE | DATE | Commodity record date |
-| AVERAGE_PRICE | FLOAT | Average commodity price |
-| TOTAL_VOLUME | FLOAT | Total commodity volume |
-| PLU_4046 | FLOAT | PLU 4046 volume |
-| PLU_4225 | FLOAT | PLU 4225 volume |
-| PLU_4770 | FLOAT | PLU 4770 volume |
-| TOTAL_BAGS | FLOAT | Total bag volume |
-| SMALL_BAGS | FLOAT | Small bag volume |
-| LARGE_BAGS | FLOAT | Large bag volume |
-| XLARGE_BAGS | FLOAT | Extra-large bag volume |
-| TYPE | VARCHAR(50) | Commodity type |
-| YEAR | NUMBER(4,0) | Record year |
-| REGION | VARCHAR(100) | Geographic region |
-| INGESTED_AT | TIMESTAMP_NTZ | Warehouse ingestion timestamp |
+| Historical commodity prices | Avocado CSV dataset | Local CSV |
+| IoT sensor readings | Kafka sensor ingestion / Snowflake raw table | Snowflake |
+| Standardized commodity data | Commodity ingestion module | Processed CSV |
+| Environmental metrics | dbt transformation | dbt intermediate model |
+| Spoilage risk indicators | dbt transformation | dbt intermediate model |
+| Arbitrage opportunities | Python arbitrage engine | Processed CSV |
 
-### 3.2 RAW_SENSOR_DATA
+## 8. Data Quality Considerations
 
-**Purpose:** Stores validated IoT sensor readings received through Kafka.
+The project applies data-quality checks including:
 
-| Column | Snowflake Type | Description |
-|---|---|---|
-| SENSOR_ID | VARCHAR(50) | Unique sensor identifier |
-| LOCATION | VARCHAR(100) | Sensor location |
-| TEMPERATURE | FLOAT | Temperature reading |
-| HUMIDITY | FLOAT | Humidity reading |
-| VIBRATION | FLOAT | Vibration reading |
-| EVENT_TIMESTAMP | TIMESTAMP_TZ | Sensor event timestamp with timezone |
-| KAFKA_PARTITION | NUMBER(38,0) | Kafka partition number |
-| KAFKA_OFFSET | NUMBER(38,0) | Kafka message offset |
-| INGESTED_AT | TIMESTAMP_NTZ | Warehouse ingestion timestamp |
+- Required-column validation.
+- Missing-value checks.
+- Numeric type conversion and validation.
+- Positive price and non-negative volume checks.
+- Standardized text values.
+- Chronological sorting.
+- dbt schema tests for selected staging and intermediate models.
 
-Kafka partition and offset are used together to identify a message during idempotent Snowflake MERGE processing.
+## 9. Limitations
 
-### 3.3 RAW_WEATHER_DATA
-
-**Purpose:** Stores raw weather observations.
-
-| Column | Snowflake Type | Description |
-|---|---|---|
-| LOCATION | VARCHAR(100) | Geographic location |
-| LATITUDE | FLOAT | Geographic latitude |
-| LONGITUDE | FLOAT | Geographic longitude |
-| RECORDED_AT | TIMESTAMP_NTZ | Observation timestamp |
-| TEMPERATURE_C | FLOAT | Temperature in Celsius |
-| HUMIDITY_PERCENT | FLOAT | Relative humidity percentage |
-| PRECIPITATION_MM | FLOAT | Precipitation in millimeters |
-| WIND_SPEED_KMH | FLOAT | Wind speed in kilometers per hour |
-| INGESTED_AT | TIMESTAMP_NTZ | Warehouse ingestion timestamp |
-
-## 4. Data Quality and Validation
-
-The project applies validation and cleaning across its data processing components.
-
-- Sensor messages must contain required fields.
-- Sensor identifiers and locations must be non-empty strings.
-- Temperature, humidity, and vibration values must be finite numeric values.
-- Sensor timestamps must contain timezone information.
-- Commodity and weather datasets are prepared for downstream analytical processing.
-- Kafka partition and offset values support duplicate-safe message ingestion.
-
-## 5. Analytical Assumptions
-
-### Arbitrage Analysis
-
-Estimated costs currently include:
-
-- Transport: 0.20
-- Handling: 0.05
-- Transaction: 0.03
-- Total estimated cost: 0.28
-
-Estimated net margin:
-
-`Gross Spread - Estimated Cost`
-
-These values are exploratory assumptions and do not represent verified real-world operating costs.
-
-### Spoilage Risk Analysis
-
-The heuristic scoring model considers:
-
-- Temperature threshold: 25°C
-- Humidity threshold: 80%
-- Precipitation threshold: 5 mm
-- Wind speed threshold: 30 km/h
-
-Risk categories:
-
-- Low: 0–20
-- Medium: 21–50
-- High: 51–100
-
-The score is an exploratory environmental risk indicator, not a validated food spoilage or shelf-life prediction model.
-
-## 6. Schema Maintenance
-
-Snowflake table definitions are maintained in:
-
-`snowflake/tables/`
-
-Processed analytical datasets are maintained in:
-
-`data/processed/`
-
-Changes to source columns, data types, or analytical calculations should be reflected in this document.
+- Historical commodity prices do not guarantee current market conditions.
+- Arbitrage costs are illustrative fixed assumptions.
+- Environmental thresholds are project-defined heuristics.
+- The risk score should not be interpreted as a validated shelf-life or spoilage prediction.
+- Data availability depends on the configured local datasets and Snowflake environment.
+- Derived results depend on the quality and completeness of source records.
