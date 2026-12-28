@@ -38,3 +38,5 @@ Thumbs.db
 dbt_packages/
 target/
 logs/
+# Private Superset dashboard backups
+docs/superset-backup/
